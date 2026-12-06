@@ -55,8 +55,15 @@ function Header({
 
   return (
     <header className="header">
-      <nav className="header__nav glass-panel" aria-label="Main navigation">
-        <Link className="header__brand" to="/" aria-label="Sharius home">
+      <nav
+        className="header__nav glass-panel"
+        aria-label={t('a11y.main_navigation', { defaultValue: 'Main navigation' })}
+      >
+        <Link
+          className="header__brand"
+          to="/"
+          aria-label={t('a11y.brand_home', { defaultValue: 'Sharius home' })}
+        >
           <Logo />
           <span>Sharius</span>
         </Link>

@@ -218,8 +218,8 @@
 }
 
 .user-modal__close {
-  width: 38px;
-  height: 38px;
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
   color: var(--color-accent);
@@ -478,8 +478,8 @@
 }
 
 .user-modal__avatar-placeholder svg {
-  width: 38px;
-  height: 38px;
+  width: 48px;
+  height: 48px;
 }
 
 .user-modal__avatar-overlay {

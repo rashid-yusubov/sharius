@@ -68,15 +68,31 @@ function QrCodeModal({ isOpen, onClose, value }) {
 
   return (
     <div className="qr-modal" aria-labelledby="qr-modal-title" aria-modal="true" role="dialog">
-      <button className="qr-modal__backdrop" aria-label="Close QR overlay" onClick={onClose} type="button" />
+      <button
+        className="qr-modal__backdrop"
+        aria-label={t('a11y.close_qr_overlay', { defaultValue: 'Close QR overlay' })}
+        onClick={onClose}
+        type="button"
+      />
 
       <div className="qr-modal__panel glass-panel">
-        <button className="qr-modal__close" aria-label="Close QR code" onClick={onClose} type="button">
+        <button
+          className="qr-modal__close"
+          aria-label={t('a11y.close_qr_code', { defaultValue: 'Close QR code' })}
+          onClick={onClose}
+          type="button"
+        >
           <CloseIcon />
         </button>
 
         <div className="qr-modal__qr-frame">
-          {qrSource ? <img alt={`QR code for session ${trimmedCode}`} className="qr-modal__image" src={qrSource} /> : null}
+          {qrSource ? (
+            <img
+              alt={t('a11y.qr_alt', { code: trimmedCode, defaultValue: `QR code for session ${trimmedCode}` })}
+              className="qr-modal__image"
+              src={qrSource}
+            />
+          ) : null}
         </div>
 
         <div className="qr-modal__content">

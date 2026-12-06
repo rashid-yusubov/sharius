@@ -8,10 +8,13 @@ function QuickAccess({ code, isQrOpen, onCodeChange, onGenerateCode, onQrClose, 
   const { t } = useTranslation();
 
   return (
-    <section className="quick-access" aria-label="Quick access code">
+    <section
+      className="quick-access"
+      aria-label={t('a11y.quick_access_code', { defaultValue: 'Quick access code' })}
+    >
       <div className="quick-access__field glass-panel">
         <input
-          aria-label="Quick access code"
+          aria-label={t('a11y.quick_access_code', { defaultValue: 'Quick access code' })}
           className="quick-access__input"
           onChange={(event) => onCodeChange(event.target.value)}
           placeholder={t('quick_access.placeholder')}

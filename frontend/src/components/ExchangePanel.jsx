@@ -97,7 +97,7 @@ function ExchangePanel({
 
   useEffect(() => {
     const handleWindowPaste = (event) => {
-      if (isBusy) return;
+      if (isBusy || document.querySelector('[aria-modal="true"]')) return;
 
       const activeEl = document.activeElement;
       if (
@@ -177,7 +177,10 @@ function ExchangePanel({
   };
 
   return (
-    <section className="exchange" aria-label="Text exchange">
+    <section
+      className="exchange"
+      aria-label={t('a11y.text_exchange', { defaultValue: 'Text exchange' })}
+    >
       <div
         className={`exchange__panel glass-panel${isDragActive ? ' exchange__panel--drag-active' : ''}`}
         onDragEnter={handleDragEnter}
@@ -202,7 +205,7 @@ function ExchangePanel({
             </IconButton>
           </div>
           <textarea
-            aria-label="Shared text"
+            aria-label={t('a11y.shared_text', { defaultValue: 'Shared text' })}
             className="exchange__textarea"
             disabled={isBusy}
             onChange={(event) => onMessageChange(event.target.value)}
@@ -214,7 +217,11 @@ function ExchangePanel({
 
         <div className="exchange__bottom-actions">
           {attachedFiles.length > 0 && (
-            <div className="exchange__file-list" aria-label="Attached files" ref={fileListRef}>
+            <div
+              className="exchange__file-list"
+              aria-label={t('a11y.attached_files', { defaultValue: 'Attached files' })}
+              ref={fileListRef}
+            >
               {attachedFiles.map((file, index) => (
                 <FileChip
                   file={file}
@@ -231,7 +238,14 @@ function ExchangePanel({
 
           <div className="exchange__controls">
             <div className="exchange__attachments">
-              <input className="exchange__file-input" multiple onChange={onFileChange} ref={fileInputRef} type="file" />
+              <input
+                aria-label={t('panel.add_file')}
+                className="exchange__file-input"
+                multiple
+                onChange={onFileChange}
+                ref={fileInputRef}
+                type="file"
+              />
               <IconButton disabled={isBusy} label={t('panel.add_file')} onClick={onFileClick} size="large" variant="muted">
                 <PlusIcon />
               </IconButton>

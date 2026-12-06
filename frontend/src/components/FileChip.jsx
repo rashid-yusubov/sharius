@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArchiveFileIcon,
   ArrowDownIcon,
@@ -58,6 +59,7 @@ const formatFileSize = (size) => {
 };
 
 function FileChip({ file, index, onDownload, onPreview, onRemove, sessionCode }) {
+  const { t } = useTranslation();
   const [imageError, setImageError] = useState(false);
   const fileName = file.name || file.original_name || 'file';
   const fileSize = file.size ?? file.size_bytes ?? 0;
@@ -96,7 +98,7 @@ function FileChip({ file, index, onDownload, onPreview, onRemove, sessionCode })
     <div
       className={`file-chip file-chip--${kind}${onPreview ? ' file-chip--clickable' : ''}`}
       onClick={handleChipClick}
-      title={`${fileName} (нажмите для предпросмотра)`}
+      title={t('file_chip.preview_hint', { name: fileName, defaultValue: `${fileName} (click to preview)` })}
       role={onPreview ? 'button' : undefined}
       tabIndex={onPreview ? 0 : undefined}
       onKeyDown={onPreview ? (e) => e.key === 'Enter' && handleChipClick() : undefined}
@@ -122,8 +124,8 @@ function FileChip({ file, index, onDownload, onPreview, onRemove, sessionCode })
           className="file-chip__action"
           onClick={handleDownloadClick}
           type="button"
-          aria-label={`Download ${fileName}`}
-          title="Download"
+          aria-label={t('file_chip.download_aria', { name: fileName, defaultValue: `Download ${fileName}` })}
+          title={t('file_chip.download', { defaultValue: 'Download' })}
         >
           <ArrowDownIcon />
         </button>
@@ -132,8 +134,8 @@ function FileChip({ file, index, onDownload, onPreview, onRemove, sessionCode })
         className="file-chip__remove"
         onClick={handleRemoveClick}
         type="button"
-        aria-label={`Remove ${fileName}`}
-        title="Remove"
+        aria-label={t('file_chip.remove_aria', { name: fileName, defaultValue: `Remove ${fileName}` })}
+        title={t('file_chip.remove', { defaultValue: 'Remove' })}
       >
         <CloseIcon />
       </button>

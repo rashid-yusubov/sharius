@@ -24,7 +24,7 @@ const formatExpiresIn = (expiresAt, t) => {
   if (minutes >= 60) {
     const hours = Math.floor(minutes / 60);
     const remainingMinutes = minutes % 60;
-    return `${hours}h ${remainingMinutes}m`;
+    return t('stats.expires_hm', { hours, minutes: remainingMinutes, defaultValue: `${hours}h ${remainingMinutes}m` });
   }
 
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
@@ -40,7 +40,10 @@ function ExchangeStats({ attachedFiles, expiresAt, isSyncing, message, status, t
   const expiresText = formatExpiresIn(expiresAt, t);
 
   return (
-    <aside className="exchange-stats" aria-label="Exchange summary">
+    <aside
+      className="exchange-stats"
+      aria-label={t('a11y.exchange_summary', { defaultValue: 'Exchange summary' })}
+    >
       <div className="exchange-stats__item">
         <span>{t('stats.files')}</span>
         <strong>{attachedFiles.length}</strong>

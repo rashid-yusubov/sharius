@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from './i18n.js';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   changePassword,
@@ -37,7 +38,7 @@ const AUTH_STORAGE_KEY = 'sharius-auth';
 const SESSION_STORAGE_KEY = 'sharius-session';
 
 const getErrorMessage = (error) => {
-  const messages = {
+  const defaults = {
     CODE_ALREADY_EXISTS: 'This session code is already in use.',
     FILE_NOT_FOUND: 'The selected file is no longer available.',
     FILE_TOO_LARGE: 'This file is too large for the current session limits.',
@@ -61,7 +62,11 @@ const getErrorMessage = (error) => {
     INVALID_IMAGE_TYPE: 'Only image files (JPEG, PNG, WEBP, GIF) are allowed for avatars.',
   };
 
-  return messages[error?.code] || messages[error?.message] || 'Request failed. Please try again.';
+  const key = error?.code || error?.message;
+  if (key && defaults[key]) {
+    return i18n.t(`errors.${key}`, { defaultValue: defaults[key] });
+  }
+  return i18n.t('errors.REQUEST_FAILED', { defaultValue: 'Request failed. Please try again.' });
 };
 
 const loadStoredAuth = () => {
@@ -83,7 +88,7 @@ const loadStoredSession = () => {
 };
 
 function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const [code, setCode] = useState(() => loadStoredSession()?.code || '');
@@ -105,6 +110,11 @@ function App() {
   const fileInputRef = useRef(null);
   const messageRef = useRef(message);
   messageRef.current = message;
+
+  useEffect(() => {
+    const lang = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0];
+    document.documentElement.lang = lang;
+  }, [i18n.language, i18n.resolvedLanguage]);
   const lastSyncedMessageRef = useRef(lastSyncedMessage);
   lastSyncedMessageRef.current = lastSyncedMessage;
   const attachedFilesRef = useRef(attachedFiles);
@@ -203,12 +213,17 @@ function App() {
     if (targetCode && targetCode.length >= 4) {
       setCode(targetCode);
       setIsSyncing(true);
-      getSession(targetCode)
+      getSession(targetCode, { token: auth?.token || null })
         .then((session) => {
           syncSessionState(session);
           notify(t('app.connected_to_session', { code: session.code, defaultValue: `Connected to session ${session.code}` }));
         })
         .catch((error) => {
+          clearSessionAccess();
+          setMessage('');
+          setLastSyncedMessage('');
+          setAttachedFiles([]);
+          setSessionExpiresAt('');
           if (error?.code === 'SESSION_EXPIRED') {
             notify(getErrorMessage(error), 'warning');
           } else {
@@ -355,24 +370,44 @@ function App() {
     setAttachedFiles(session.files || []);
     setSessionExpiresAt(session.expires_at || '');
     setIsDeleteSessionConfirming(false);
-    setSessionAccess((current) => ({
-      code: session.code,
-      creatorToken: current?.code === session.code ? current?.creatorToken || session.creator_token || null : session.creator_token || null,
-      expiresAt: session.expires_at || null,
-    }));
+    setSessionAccess((current) => {
+      const creatorToken =
+        current?.code === session.code
+          ? current?.creatorToken || session.creator_token || null
+          : session.creator_token || null;
+      const canEdit = session.creator_user_id == null || Boolean(creatorToken);
+      return {
+        code: session.code,
+        creatorToken,
+        canEdit,
+        expiresAt: session.expires_at || null,
+      };
+    });
   };
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const hasDeepLink = Boolean(
+      params.get('code')?.trim() || /^\/s\/[A-Za-z0-9_-]+$/.test(window.location.pathname)
+    );
+    if (hasDeepLink) return;
+
     const stored = loadStoredSession();
     if (!stored?.code) return;
-    if (stored.expiresAt && new Date(stored.expiresAt).getTime() <= Date.now()) return;
+    if (stored.expiresAt && new Date(stored.expiresAt).getTime() <= Date.now()) {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      return;
+    }
 
-    getSession(stored.code)
+    getSession(stored.code, {
+      token: auth?.token || null,
+      creatorToken: stored.creatorToken || null,
+    })
       .then((session) => {
         syncSessionState(session);
       })
       .catch(() => {
-        // Ignored if session is expired or not found
+        clearSessionAccess();
       });
   }, []);
 
@@ -388,7 +423,7 @@ function App() {
 
       isPolling = true;
       try {
-        const session = await getSession(normalizedCode);
+        const session = await getSession(normalizedCode, getSessionCredentials());
         if (isCancelled) return;
 
         const remoteContent = session.text?.content || '';
@@ -398,7 +433,9 @@ function App() {
         const currentFiles = attachedFilesRef.current;
 
         const remoteTextChanged = remoteContent !== currentSynced;
-        const prevFileIds = currentFiles.map((f) => f.id).join(',');
+        const syncedLocalFiles = currentFiles.filter((f) => Boolean(f.id));
+        const pendingLocalFiles = currentFiles.filter((f) => !f.id);
+        const prevFileIds = syncedLocalFiles.map((f) => f.id).join(',');
         const remoteFileIds = remoteFiles.map((f) => f.id).join(',');
         const remoteFilesChanged = prevFileIds !== remoteFileIds;
 
@@ -414,18 +451,25 @@ function App() {
           }
 
           if (remoteFilesChanged) {
-            setAttachedFiles(remoteFiles);
+            setAttachedFiles([...remoteFiles, ...pendingLocalFiles]);
           }
 
           if (session.expires_at) {
             setSessionExpiresAt(session.expires_at);
           }
 
-          setSessionAccess((current) => ({
-            code: session.code,
-            creatorToken: current?.code === session.code ? current?.creatorToken || session.creator_token || null : session.creator_token || null,
-            expiresAt: session.expires_at || null,
-          }));
+          setSessionAccess((current) => {
+            const creatorToken =
+              current?.code === session.code
+                ? current?.creatorToken || session.creator_token || null
+                : session.creator_token || null;
+            return {
+              code: session.code,
+              creatorToken,
+              canEdit: session.creator_user_id == null || Boolean(creatorToken),
+              expiresAt: session.expires_at || null,
+            };
+          });
         }
       } catch (error) {
         if (isCancelled) return;
@@ -463,18 +507,22 @@ function App() {
 
   const ensureEditableSession = async ({ nextCode, initialContent = '' } = {}) => {
     const normalizedCode = (nextCode ?? code).trim().toUpperCase();
-    const hasMatchingStoredSession = sessionAccess?.code && sessionAccess.code === normalizedCode;
+    const isStoredExpired =
+      sessionAccess?.expiresAt && new Date(sessionAccess.expiresAt).getTime() <= Date.now();
+    const hasMatchingStoredSession =
+      !isStoredExpired && sessionAccess?.code && sessionAccess.code === normalizedCode;
+    const isEditableStored = Boolean(sessionAccess?.creatorToken || sessionAccess?.canEdit);
     const currentCode = normalizedCode || sessionAccess?.code || '';
 
-    if (hasMatchingStoredSession && sessionAccess?.creatorToken) {
-      return { code: sessionAccess.code, creatorToken: sessionAccess.creatorToken };
+    if (hasMatchingStoredSession && isEditableStored) {
+      return { code: sessionAccess.code, creatorToken: sessionAccess.creatorToken || null };
     }
 
-    if (!normalizedCode && sessionAccess?.code && sessionAccess?.creatorToken) {
+    if (!normalizedCode && !isStoredExpired && sessionAccess?.code && isEditableStored) {
       if (sessionAccess.code !== code) {
         setCode(sessionAccess.code);
       }
-      return { code: sessionAccess.code, creatorToken: sessionAccess.creatorToken };
+      return { code: sessionAccess.code, creatorToken: sessionAccess.creatorToken || null };
     }
 
     const session = await createSession({
@@ -484,10 +532,6 @@ function App() {
     });
 
     syncSessionState(session);
-    setSessionAccess({
-      code: session.code,
-      creatorToken: session.creator_token || null,
-    });
     notify(t('app.session_created', { code: session.code, defaultValue: `Session ${session.code} created` }));
 
     return {
@@ -507,6 +551,15 @@ function App() {
     notify(t('app.logged_out', { defaultValue: 'Logged out' }));
   };
 
+  const handleAuthOrThrowMapped = (error) => {
+    if (error?.code === 'TOKEN_INVALID' || error?.code === 'UNAUTHORIZED') {
+      setAuth(null);
+    }
+    const mapped = new Error(getErrorMessage(error));
+    mapped.code = error?.code;
+    throw mapped;
+  };
+
   const handleProfileUpdate = async ({ display_name }) => {
     if (!auth?.token) {
       notify(t('auth.login_required', { defaultValue: 'Please log in to continue.' }), 'warning');
@@ -514,9 +567,12 @@ function App() {
       return;
     }
 
-    const user = await updateProfile({ display_name, token: auth.token });
-    setAuth((current) => (current ? { ...current, user } : current));
-    notify(t('app.profile_updated', { defaultValue: 'Profile updated' }));
+    try {
+      const user = await updateProfile({ display_name, token: auth.token });
+      setAuth((current) => (current ? { ...current, user } : current));
+    } catch (error) {
+      handleAuthOrThrowMapped(error);
+    }
   };
 
   const handleChangePassword = async ({ current_password, new_password }) => {
@@ -526,13 +582,16 @@ function App() {
       return;
     }
 
-    const authPayload = await changePassword({
-      current_password,
-      new_password,
-      token: auth.token,
-    });
-    persistAuth(authPayload);
-    notify(t('profile.password_changed_success', { defaultValue: 'Password changed successfully!' }));
+    try {
+      const authPayload = await changePassword({
+        current_password,
+        new_password,
+        token: auth.token,
+      });
+      persistAuth(authPayload);
+    } catch (error) {
+      handleAuthOrThrowMapped(error);
+    }
   };
 
   const handleAvatarUpload = async (file) => {
@@ -542,19 +601,25 @@ function App() {
       return null;
     }
 
-    const updatedUser = await uploadAvatar({ file, token: auth.token });
-    setAuth((current) => (current ? { ...current, user: updatedUser } : current));
-    notify(t('profile.avatar_updated', { defaultValue: 'Аватарка успешно обновлена!' }));
-    return updatedUser;
+    try {
+      const updatedUser = await uploadAvatar({ file, token: auth.token });
+      setAuth((current) => (current ? { ...current, user: updatedUser } : current));
+      return updatedUser;
+    } catch (error) {
+      handleAuthOrThrowMapped(error);
+    }
   };
 
   const handleAvatarDelete = async () => {
     if (!auth?.token) return null;
 
-    const updatedUser = await deleteAvatar({ token: auth.token });
-    setAuth((current) => (current ? { ...current, user: updatedUser } : current));
-    notify(t('profile.avatar_removed', { defaultValue: 'Аватарка удалена.' }));
-    return updatedUser;
+    try {
+      const updatedUser = await deleteAvatar({ token: auth.token });
+      setAuth((current) => (current ? { ...current, user: updatedUser } : current));
+      return updatedUser;
+    } catch (error) {
+      handleAuthOrThrowMapped(error);
+    }
   };
 
   const handleLogin = async (credentials) => {
@@ -578,6 +643,9 @@ function App() {
   };
 
   const handleApiError = useCallback((error) => {
+    if (error?.code === 'TOKEN_INVALID' || error?.code === 'UNAUTHORIZED') {
+      setAuth(null);
+    }
     notify(getErrorMessage(error), 'warning');
   }, [notify]);
 
@@ -608,6 +676,7 @@ function App() {
   const handleGenerateCode = () => {
     setCode(createAccessCode());
     setLastSyncedMessage('');
+    setAttachedFiles([]);
     clearSessionAccess();
     setSessionExpiresAt('');
     setIsDeleteSessionConfirming(false);
@@ -641,10 +710,12 @@ function App() {
       return;
     }
 
+    setCode('');
     setMessage('');
     setLastSyncedMessage('');
     setAttachedFiles([]);
     setSessionExpiresAt('');
+    clearSessionAccess();
     setIsDeleteSessionConfirming(false);
     notify(t('app.cleared', { defaultValue: 'Text and files cleared' }));
   };
@@ -744,32 +815,22 @@ function App() {
     fileInputRef.current?.click();
   };
 
-  const handleFilesUpload = async (files) => {
+  const handleFilesUpload = (files) => {
     if (!files.length) return;
 
-    setIsSyncing(true);
+    setAttachedFiles((current) => {
+      const existingKeys = new Set(
+        current
+          .filter((item) => !item.id)
+          .map((item) => `${item.name}-${item.size}-${item.lastModified}`)
+      );
+      const uniqueNew = files.filter(
+        (file) => !existingKeys.has(`${file.name}-${file.size}-${file.lastModified}`)
+      );
+      return uniqueNew.length ? [...current, ...uniqueNew] : current;
+    });
 
-    try {
-      const editableSession = await ensureEditableSession({ initialContent: message });
-      let latestSession = null;
-
-      for (const file of files) {
-        latestSession = await uploadSessionFile(editableSession.code, file, getSessionCredentials(editableSession));
-      }
-
-      if (latestSession) {
-        syncSessionState(latestSession);
-      }
-
-      notify(t('app.files_uploaded', { count: files.length, defaultValue: `${files.length} file(s) uploaded` }));
-    } catch (error) {
-      if (error?.code === 'SESSION_NOT_FOUND' || error?.code === 'SESSION_EXPIRED') {
-        clearSessionAccess();
-      }
-      notify(getErrorMessage(error), 'warning');
-    } finally {
-      setIsSyncing(false);
-    }
+    notify(t('app.files_added', { count: files.length, defaultValue: `Добавлено файлов: ${files.length}` }));
   };
 
   const handleFileChange = async (event) => {
@@ -822,10 +883,13 @@ function App() {
     setIsSyncing(true);
 
     try {
-      const session = await getSession(normalizedCode);
+      const session = await getSession(normalizedCode, getSessionCredentials());
       syncSessionState(session);
       notify(t('app.session_synced', { code: session.code, defaultValue: `Session ${session.code} synced` }));
     } catch (error) {
+      if (error?.code === 'TOKEN_INVALID' || error?.code === 'UNAUTHORIZED') {
+        setAuth(null);
+      }
       if (error?.code === 'SESSION_NOT_FOUND' || error?.code === 'SESSION_EXPIRED') {
         clearSessionAccess();
       }
@@ -837,16 +901,40 @@ function App() {
 
   const handleSend = async () => {
     setIsSyncing(true);
+    let latestSession = null;
+    const pendingFiles = attachedFiles.filter((file) => !file.id && file instanceof Blob);
+    const uploadedFiles = new Set();
 
     try {
       const editableSession = await ensureEditableSession({ initialContent: message });
-      const session = await updateSessionText(editableSession.code, {
+      const credentials = getSessionCredentials(editableSession);
+      latestSession = await updateSessionText(editableSession.code, {
         content: message,
-        ...getSessionCredentials(editableSession),
+        ...credentials,
       });
-      syncSessionState(session);
-      notify(t('app.text_synced', { code: session.code, defaultValue: `Text synced to ${session.code}` }));
+
+      for (const file of pendingFiles) {
+        latestSession = await uploadSessionFile(editableSession.code, file, credentials);
+        uploadedFiles.add(file);
+      }
+
+      syncSessionState(latestSession);
+      notify(
+        pendingFiles.length
+          ? t('app.session_synced', { code: latestSession.code, defaultValue: `Session ${latestSession.code} synced` })
+          : t('app.text_synced', { code: latestSession.code, defaultValue: `Text synced to ${latestSession.code}` })
+      );
     } catch (error) {
+      if (latestSession) {
+        syncSessionState(latestSession);
+        const remaining = pendingFiles.filter((file) => !uploadedFiles.has(file));
+        if (remaining.length) {
+          setAttachedFiles((current) => [...current, ...remaining]);
+        }
+      }
+      if (error?.code === 'TOKEN_INVALID' || error?.code === 'UNAUTHORIZED') {
+        setAuth(null);
+      }
       if (error?.code === 'SESSION_NOT_FOUND' || error?.code === 'SESSION_EXPIRED') {
         clearSessionAccess();
       }
@@ -862,6 +950,10 @@ function App() {
     if (isSessionExpired) return 'expired';
     if (isSyncing) return 'syncing';
     const hasUnsyncedText = message.trim() !== lastSyncedMessage.trim();
+    const hasPendingFiles = attachedFiles.some((file) => !file.id);
+    if (hasPendingFiles) {
+      return 'draft';
+    }
     if (hasUnsyncedText) {
       if (message.trim()) return 'draft';
       if (lastSyncedMessage.trim()) return 'draft';
@@ -914,7 +1006,10 @@ function App() {
   );
 
   return (
-    <main className="app-shell">
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        {t('a11y.skip_to_content', { defaultValue: 'Skip to main content' })}
+      </a>
       <div className="app-layout">
         <Header
           authUser={auth?.user || null}
@@ -925,14 +1020,16 @@ function App() {
           onThemeToggle={handleThemeToggle}
           theme={theme}
         />
-        <Routes>
-          <Route element={homePageElement} path="/" />
-          <Route element={homePageElement} path="/s/:sessionCode" />
-          <Route element={<Navigate replace to="/" />} path="/login" />
-          <Route element={<Navigate replace to="/" />} path="/sign-in" />
-          <Route element={<Navigate replace to="/" />} path="/friends" />
-          <Route element={<Navigate replace to="/" />} path="/profile" />
-        </Routes>
+        <main className="app-main" id="main-content" tabIndex={-1}>
+          <Routes>
+            <Route element={homePageElement} path="/" />
+            <Route element={homePageElement} path="/s/:sessionCode" />
+            <Route element={<Navigate replace to="/" />} path="/login" />
+            <Route element={<Navigate replace to="/" />} path="/sign-in" />
+            <Route element={<Navigate replace to="/" />} path="/friends" />
+            <Route element={<Navigate replace to="/" />} path="/profile" />
+          </Routes>
+        </main>
       </div>
       <AuthModal
         initialMode={authModalState.mode}
@@ -968,7 +1065,7 @@ function App() {
         sessionCode={code.trim()}
       />
       <ToastHost onDismiss={dismissToast} toasts={toasts} />
-    </main>
+    </div>
   );
 }
 

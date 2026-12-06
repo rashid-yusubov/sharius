@@ -26,8 +26,10 @@ export function createSessionForContact(userId, { custom_code, content = '', tok
   });
 }
 
-export function getSession(code) {
-  return request(`/sessions/${encodeURIComponent(code)}`);
+export function getSession(code, { token, creatorToken } = {}) {
+  return request(`/sessions/${encodeURIComponent(code)}`, {
+    headers: buildHeaders({ token, creatorToken }),
+  });
 }
 
 export function updateSessionText(code, { content, token, creatorToken }) {

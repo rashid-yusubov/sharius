@@ -1,14 +1,25 @@
 .exchange {
   width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .exchange__panel {
   position: relative;
-  min-height: 624px;
+  flex: 1;
+  min-height: clamp(240px, 34dvh, 480px);
   display: flex;
   flex-direction: column;
   padding: 0;
   border-radius: var(--radius-panel);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.exchange__panel:focus-within {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 2px var(--color-focus-ring), var(--shadow-panel);
 }
 
 .exchange__panel--drag-active {
@@ -56,7 +67,7 @@
   width: 100%;
   min-height: 0;
   margin-top: 0;
-  padding: 30px;
+  padding: 30px 206px 30px 30px;
   color: var(--color-accent);
   background: transparent;
   border: 0;
@@ -72,7 +83,7 @@
 .exchange__top-actions {
   position: absolute;
   top: 18px;
-  right: 30px;
+  right: 24px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -80,9 +91,9 @@
 }
 
 .exchange__top-actions .icon-button--panel {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
 }
 
 .exchange__textarea::-webkit-scrollbar {
@@ -90,8 +101,8 @@
 }
 
 .exchange__textarea::placeholder {
-  color: var(--color-muted);
-  opacity: 0.52;
+  color: var(--color-secondary-text);
+  opacity: 0.85;
 }
 
 .exchange__bottom-actions {
@@ -162,15 +173,15 @@
   }
 
   .exchange__top-actions .icon-button--panel {
-    width: 30px;
-    height: 30px;
-    border-radius: 10px;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
   }
 }
 
 @media (max-width: 640px) {
   .exchange__panel {
-    min-height: 400px;
+    min-height: 240px;
   }
 
   .exchange__top-actions {
@@ -182,7 +193,7 @@
   }
 
   .exchange__textarea {
-    padding: 16px 120px 16px 16px;
+    padding: 16px 176px 16px 16px;
     font-size: 17px;
   }
 

@@ -18,7 +18,7 @@ const languages = [
 ];
 
 function LanguageSwitcher() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   
   // Find current language from i18n or fallback to the first one (ru)
@@ -58,22 +58,28 @@ function LanguageSwitcher() {
 
   return (
     <div className="lang-switcher" ref={dropdownRef}>
-      <button 
-        className="lang-switcher__button" 
+      <button
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-label={t('a11y.select_language', { defaultValue: 'Select language' })}
+        className="lang-switcher__button"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Select language"
-        title="Select language"
+        title={t('a11y.select_language', { defaultValue: 'Select language' })}
+        type="button"
       >
         <TranslateIcon />
       </button>
 
       {isOpen && (
-        <div className="lang-switcher__dropdown">
+        <div className="lang-switcher__dropdown" role="listbox">
           {languages.map((lang) => (
             <button
+              aria-selected={currentLang.code === lang.code}
               key={lang.code}
               className={`lang-switcher__option ${currentLang.code === lang.code ? 'active' : ''}`}
               onClick={() => handleSelect(lang)}
+              role="option"
+              type="button"
             >
               <FlagIcon code={lang.code} width={20} height={14} />
               <span className="lang-switcher__name">{lang.name}</span>

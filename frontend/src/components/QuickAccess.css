@@ -12,8 +12,8 @@
 }
 
 .quick-access__field:focus-within {
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05), var(--shadow-panel);
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 2px var(--color-focus-ring), var(--shadow-panel);
 }
 
 .quick-access__input {
@@ -28,9 +28,13 @@
   font-size: 22px;
 }
 
+.quick-access__input:focus-visible {
+  outline: none;
+}
+
 .quick-access__input::placeholder {
-  color: var(--color-muted);
-  opacity: 0.76;
+  color: var(--color-secondary-text);
+  opacity: 0.9;
 }
 
 .quick-access__actions {
@@ -68,8 +72,8 @@
   }
 
   .quick-access__actions .icon-button--compact {
-    width: 42px;
-    height: 42px;
+    width: 48px;
+    height: 48px;
     border-radius: 14px;
   }
 }

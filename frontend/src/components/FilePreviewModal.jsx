@@ -101,7 +101,10 @@ function FilePreviewModal({
         });
     } else {
       fetch(previewUrl)
-        .then((res) => res.text())
+        .then((res) => {
+          if (!res.ok) throw new Error('PREVIEW_FAILED');
+          return res.text();
+        })
         .then((text) => {
           if (!isCancelled) {
             setTextContent(text.slice(0, 50000));
@@ -151,7 +154,13 @@ function FilePreviewModal({
   };
 
   return (
-    <div className="file-preview-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="File preview">
+    <div
+      className="file-preview-overlay"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('preview.title', { defaultValue: 'File preview' })}
+    >
       <div className="file-preview-container" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <header className="file-preview-header">
@@ -174,8 +183,8 @@ function FilePreviewModal({
               className="file-preview-header__btn"
               onClick={handleDownloadClick}
               type="button"
-              title="Download file"
-              aria-label="Download"
+              title={t('preview.download_file', { defaultValue: 'Download file' })}
+              aria-label={t('preview.download', { defaultValue: 'Download' })}
             >
               <ArrowDownIcon />
             </button>
@@ -183,8 +192,8 @@ function FilePreviewModal({
               className="file-preview-header__btn"
               onClick={onClose}
               type="button"
-              title="Close (Esc)"
-              aria-label="Close"
+              title={t('preview.close_esc', { defaultValue: 'Close (Esc)' })}
+              aria-label={t('preview.close', { defaultValue: 'Close' })}
             >
               <CloseIcon />
             </button>
@@ -202,7 +211,7 @@ function FilePreviewModal({
           {category === 'video' && (
             <div className="file-preview-body__media-wrap">
               <video src={previewUrl} controls autoPlay playsInline className="file-preview-body__video">
-                Your browser does not support the video tag.
+                {t('preview.video_unsupported', { defaultValue: 'Your browser does not support the video tag.' })}
               </video>
             </div>
           )}
@@ -223,10 +232,12 @@ function FilePreviewModal({
           {category === 'text' && (
             <div className="file-preview-body__text-wrap">
               {isTextLoading ? (
-                <div className="file-preview-body__loading">Loading text content...</div>
+                <div className="file-preview-body__loading">
+                  {t('preview.loading_text', { defaultValue: 'Loading text content...' })}
+                </div>
               ) : (
                 <pre className="file-preview-body__code">
-                  <code>{textContent || '(Empty file)'}</code>
+                  <code>{textContent || t('preview.empty_file', { defaultValue: '(Empty file)' })}</code>
                 </pre>
               )}
             </div>
@@ -239,11 +250,14 @@ function FilePreviewModal({
               </div>
               <h3 className="file-preview-body__other-name">{fileName}</h3>
               <p className="file-preview-body__other-hint">
-                Preview not available for this file type ({formatFileSize(fileSize)})
+                {t('preview.unavailable', {
+                  size: formatFileSize(fileSize),
+                  defaultValue: `Preview not available for this file type (${formatFileSize(fileSize)})`,
+                })}
               </p>
               <button className="file-preview-body__download-cta" onClick={handleDownloadClick} type="button">
                 <ArrowDownIcon />
-                <span>Download file</span>
+                <span>{t('preview.download_file', { defaultValue: 'Download file' })}</span>
               </button>
             </div>
           )}
@@ -255,8 +269,8 @@ function FilePreviewModal({
             className="file-preview-nav file-preview-nav--prev"
             onClick={() => onSelectIndex?.(currentIndex - 1)}
             type="button"
-            title="Previous file"
-            aria-label="Previous file"
+            title={t('preview.previous_file', { defaultValue: 'Previous file' })}
+            aria-label={t('preview.previous_file', { defaultValue: 'Previous file' })}
           >
             <ChevronLeftIcon />
           </button>
@@ -267,8 +281,8 @@ function FilePreviewModal({
             className="file-preview-nav file-preview-nav--next"
             onClick={() => onSelectIndex?.(currentIndex + 1)}
             type="button"
-            title="Next file"
-            aria-label="Next file"
+            title={t('preview.next_file', { defaultValue: 'Next file' })}
+            aria-label={t('preview.next_file', { defaultValue: 'Next file' })}
           >
             <ChevronRightIcon />
           </button>

@@ -74,7 +74,7 @@ function AuthModal({ initialMode = 'login', isOpen, onClose, onLogin, onRegister
       role="dialog"
     >
       <button
-        aria-label="Close modal overlay"
+        aria-label={t('a11y.close_modal_overlay', { defaultValue: 'Close modal overlay' })}
         className="auth-modal__backdrop"
         onClick={onClose}
         type="button"
@@ -82,7 +82,7 @@ function AuthModal({ initialMode = 'login', isOpen, onClose, onLogin, onRegister
 
       <div className="auth-modal__panel glass-panel">
         <button
-          aria-label="Close authentication modal"
+          aria-label={t('a11y.close_auth_modal', { defaultValue: 'Close authentication modal' })}
           className="auth-modal__close"
           onClick={onClose}
           type="button"

@@ -42,7 +42,7 @@
 }
 
 .icon-button--ghost {
-  color: #71717a;
+  color: var(--color-muted);
   background: transparent;
   border-color: transparent;
 }

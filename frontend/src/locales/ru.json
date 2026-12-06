@@ -21,7 +21,8 @@
     "synced": "Синхронизировано",
     "no_session": "Нет сессии",
     "unknown": "Неизвестно",
-    "expired": "Истёк"
+    "expired": "Истёк",
+    "expires_hm": "{{hours}}ч {{minutes}}м"
   },
   "panel": {
     "drop_files": "Отпустите файлы для загрузки",
@@ -164,6 +165,7 @@
     "clipboard_read_failed": "Не удалось прочитать буфер обмена",
     "text_copied": "Текст скопирован в буфер обмена",
     "nothing_to_copy": "Нечего копировать",
+    "files_added": "Добавлено файлов: {{count}}",
     "files_uploaded": "Загружено файлов: {{count}}",
     "file_removed": "Файл удален",
     "file_not_ready": "Файл еще не готов к скачиванию",
@@ -174,5 +176,70 @@
     "system": "Системная тема",
     "light": "Светлая тема",
     "dark": "Тёмная тема"
+  },
+  "a11y": {
+    "skip_to_content": "Перейти к основному содержимому",
+    "main_navigation": "Основная навигация",
+    "brand_home": "На главную Sharius",
+    "logo_alt": "Логотип Sharius",
+    "select_language": "Выбрать язык",
+    "quick_access_code": "Код быстрого доступа",
+    "exchange_summary": "Сводка обмена",
+    "text_exchange": "Обмен текстом и файлами",
+    "shared_text": "Общий текст",
+    "attached_files": "Прикреплённые файлы",
+    "notifications": "Уведомления",
+    "dismiss_notification": "Закрыть уведомление",
+    "close_modal_overlay": "Закрыть окно",
+    "close_auth_modal": "Закрыть окно входа",
+    "close_qr_overlay": "Закрыть QR-окно",
+    "close_qr_code": "Закрыть QR-код",
+    "qr_alt": "QR-код для сессии {{code}}",
+    "show_password": "Показать пароль",
+    "hide_password": "Скрыть пароль"
+  },
+  "errors": {
+    "CODE_ALREADY_EXISTS": "Этот код сессии уже используется.",
+    "FILE_NOT_FOUND": "Выбранный файл больше недоступен.",
+    "FILE_TOO_LARGE": "Файл слишком большой для текущих ограничений сессии.",
+    "FILE_TYPE_NOT_ALLOWED": "Этот тип файла не поддерживается.",
+    "FORBIDDEN": "У вас нет доступа для изменения этой сессии.",
+    "INVALID_CREDENTIALS": "Неверный логин или пароль.",
+    "INVALID_CURRENT_PASSWORD": "Текущий пароль указан неверно.",
+    "SAME_PASSWORD": "Новый пароль должен отличаться от текущего.",
+    "LOGIN_ALREADY_EXISTS": "Этот логин уже занят.",
+    "CONTACT_NOT_FOUND": "Контакт не найден.",
+    "CONTACT_REQUEST_ALREADY_EXISTS": "Запрос в друзья уже существует.",
+    "CANNOT_ADD_SELF": "Нельзя добавить самого себя в друзья.",
+    "REQUEST_ALREADY_RESOLVED": "Этот запрос уже обработан.",
+    "REQUEST_NOT_FOUND": "Запрос в друзья не найден.",
+    "SESSION_EXPIRED": "Срок действия сессии истёк. Создайте новую.",
+    "SESSION_NOT_FOUND": "Сессия не найдена. Проверьте код и попробуйте снова.",
+    "TOKEN_INVALID": "Ваша сессия устарела. Войдите снова.",
+    "UNAUTHORIZED": "Войдите в аккаунт, чтобы продолжить.",
+    "USER_NOT_FOUND": "Пользователь не найден.",
+    "AVATAR_TOO_LARGE": "Размер аватарки не должен превышать 5 МБ.",
+    "INVALID_IMAGE_TYPE": "Для аватарки поддерживаются только изображения (JPEG, PNG, WEBP, GIF).",
+    "REQUEST_FAILED": "Ошибка запроса. Попробуйте снова."
+  },
+  "preview": {
+    "title": "Предпросмотр файла",
+    "download_file": "Скачать файл",
+    "download": "Скачать",
+    "close_esc": "Закрыть (Esc)",
+    "close": "Закрыть",
+    "video_unsupported": "Ваш браузер не поддерживает воспроизведение видео.",
+    "loading_text": "Загрузка текста...",
+    "empty_file": "(Пустой файл)",
+    "unavailable": "Предпросмотр недоступен для этого типа файла ({{size}})",
+    "previous_file": "Предыдущий файл",
+    "next_file": "Следующий файл"
+  },
+  "file_chip": {
+    "preview_hint": "{{name}} (нажмите для предпросмотра)",
+    "download_aria": "Скачать {{name}}",
+    "download": "Скачать",
+    "remove_aria": "Удалить {{name}}",
+    "remove": "Удалить"
   }
 }

@@ -4,8 +4,8 @@
 }
 
 .lang-switcher__button {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   display: inline-grid;
   place-items: center;
   padding: 0;
@@ -88,8 +88,8 @@
 
 @media (max-width: 640px) {
   .lang-switcher__button {
-    width: 36px;
-    height: 36px;
+    width: 48px;
+    height: 48px;
     border-radius: 10px;
   }
 

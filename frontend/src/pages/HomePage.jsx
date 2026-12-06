@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import ExchangePanel from '../components/ExchangePanel.jsx';
 import ExchangeStats from '../components/ExchangeStats.jsx';
 import QuickAccess from '../components/QuickAccess.jsx';
@@ -30,8 +31,11 @@ function HomePage({
   syncStatus,
   timerTick,
 }) {
+  const { t } = useTranslation();
+
   return (
     <>
+      <h1 className="sr-only">{t('home.welcome')}</h1>
       <QuickAccess
         code={code}
         isQrOpen={isQrOpen}

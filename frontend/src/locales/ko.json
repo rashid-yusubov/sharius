@@ -21,7 +21,8 @@
     "synced": "동기화됨",
     "no_session": "세션 없음",
     "unknown": "알 수 없음",
-    "expired": "만료됨"
+    "expired": "만료됨",
+    "expires_hm": "{{hours}}h {{minutes}}m"
   },
   "panel": {
     "drop_files": "업로드할 파일을 여기에 끌어다 놓으세요",
@@ -97,7 +98,13 @@
     "avatar_upload_failed": "아바타 업로드에 실패했습니다.",
     "avatar_remove_failed": "아바타 삭제에 실패했습니다.",
     "avatar_updated": "아바타가 성공적으로 업데이트되었습니다!",
-    "avatar_removed": "아바타가 삭제되었습니다."
+    "avatar_removed": "아바타가 삭제되었습니다.",
+    "account_tab": "Account",
+    "language_subtitle": "Localization",
+    "language_heading": "Interface Language",
+    "language_desc": "Choose the primary display language for the application",
+    "language_changed": "Language changed: {{name}}",
+    "change_avatar_tooltip": "Click or drop image to change (PNG, JPG up to 5 MB)"
   },
   "friends": {
     "request_sent": "{{name}} 님에게 친구 요청을 보냈습니다",
@@ -162,11 +169,77 @@
     "file_removed": "파일이 삭제되었습니다",
     "file_not_ready": "파일 다운로드 준비가 아직 되지 않았습니다",
     "session_synced": "{{code}} 세션이 동기화되었습니다",
-    "enter_code_first": "먼저 세션 코드를 입력하세요"
+    "enter_code_first": "먼저 세션 코드를 입력하세요",
+    "files_added": "{{count}} file(s) attached"
   },
   "theme": {
     "system": "시스템 테마",
     "light": "라이트 테마",
     "dark": "다크 테마"
+  },
+  "a11y": {
+    "skip_to_content": "Skip to main content",
+    "main_navigation": "Main navigation",
+    "brand_home": "Sharius home",
+    "logo_alt": "Sharius logo",
+    "select_language": "Select language",
+    "quick_access_code": "Quick access code",
+    "exchange_summary": "Exchange summary",
+    "text_exchange": "Text exchange",
+    "shared_text": "Shared text",
+    "attached_files": "Attached files",
+    "notifications": "Notifications",
+    "dismiss_notification": "Dismiss notification",
+    "close_modal_overlay": "Close modal overlay",
+    "close_auth_modal": "Close authentication modal",
+    "close_qr_overlay": "Close QR overlay",
+    "close_qr_code": "Close QR code",
+    "qr_alt": "QR code for session {{code}}",
+    "show_password": "Show password",
+    "hide_password": "Hide password"
+  },
+  "errors": {
+    "CODE_ALREADY_EXISTS": "This session code is already in use.",
+    "FILE_NOT_FOUND": "The selected file is no longer available.",
+    "FILE_TOO_LARGE": "This file is too large for the current session limits.",
+    "FILE_TYPE_NOT_ALLOWED": "This file type is not allowed.",
+    "FORBIDDEN": "You do not have access to modify this session.",
+    "INVALID_CREDENTIALS": "Incorrect login or password.",
+    "INVALID_CURRENT_PASSWORD": "The current password you entered is incorrect.",
+    "SAME_PASSWORD": "The new password must be different from current password.",
+    "LOGIN_ALREADY_EXISTS": "This login is already taken.",
+    "CONTACT_NOT_FOUND": "Contact not found.",
+    "CONTACT_REQUEST_ALREADY_EXISTS": "This contact request already exists.",
+    "CANNOT_ADD_SELF": "You cannot add yourself as a friend.",
+    "REQUEST_ALREADY_RESOLVED": "This friend request has already been resolved.",
+    "REQUEST_NOT_FOUND": "Friend request not found.",
+    "SESSION_EXPIRED": "This session has expired. Create a new one to continue.",
+    "SESSION_NOT_FOUND": "Session not found. Check the code and try again.",
+    "TOKEN_INVALID": "Your session is no longer valid. Please log in again.",
+    "UNAUTHORIZED": "Please log in to continue.",
+    "USER_NOT_FOUND": "User not found.",
+    "AVATAR_TOO_LARGE": "Avatar image must not exceed 5 MB.",
+    "INVALID_IMAGE_TYPE": "Only image files (JPEG, PNG, WEBP, GIF) are allowed for avatars.",
+    "REQUEST_FAILED": "Request failed. Please try again."
+  },
+  "preview": {
+    "title": "File preview",
+    "download_file": "Download file",
+    "download": "Download",
+    "close_esc": "Close (Esc)",
+    "close": "Close",
+    "video_unsupported": "Your browser does not support the video tag.",
+    "loading_text": "Loading text content...",
+    "empty_file": "(Empty file)",
+    "unavailable": "Preview not available for this file type ({{size}})",
+    "previous_file": "Previous file",
+    "next_file": "Next file"
+  },
+  "file_chip": {
+    "preview_hint": "{{name}} (click to preview)",
+    "download_aria": "Download {{name}}",
+    "download": "Download",
+    "remove_aria": "Remove {{name}}",
+    "remove": "Remove"
   }
 }

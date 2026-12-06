@@ -300,15 +300,31 @@ function UserSettingsModal({
       return undefined;
     }
 
+    let isCancelled = false;
     setIsSearching(true);
     const searchTimeout = window.setTimeout(() => {
       searchUsers(normalizedQuery, token)
-        .then(setSearchResults)
-        .catch((err) => onError?.(err))
-        .finally(() => setIsSearching(false));
+        .then((results) => {
+          if (!isCancelled) {
+            setSearchResults(results);
+          }
+        })
+        .catch((err) => {
+          if (!isCancelled) {
+            onError?.(err);
+          }
+        })
+        .finally(() => {
+          if (!isCancelled) {
+            setIsSearching(false);
+          }
+        });
     }, SEARCH_DELAY_MS);
 
-    return () => window.clearTimeout(searchTimeout);
+    return () => {
+      isCancelled = true;
+      window.clearTimeout(searchTimeout);
+    };
   }, [onError, query, token]);
 
   if (!isOpen || !authUser) return null;
@@ -514,7 +530,7 @@ function UserSettingsModal({
       role="dialog"
     >
       <button
-        aria-label="Close modal overlay"
+        aria-label={t('a11y.close_modal_overlay', { defaultValue: 'Close modal overlay' })}
         className="user-modal__backdrop"
         onClick={onClose}
         type="button"
@@ -842,7 +858,7 @@ function UserSettingsModal({
                           value={currentPassword}
                         />
                         <button
-                          aria-label={showCurrentPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                          aria-label={showCurrentPassword ? t('a11y.hide_password', { defaultValue: 'Hide password' }) : t('a11y.show_password', { defaultValue: 'Show password' })}
                           className="user-modal__password-toggle"
                           onClick={() => setShowCurrentPassword((prev) => !prev)}
                           type="button"
@@ -866,7 +882,7 @@ function UserSettingsModal({
                           value={newPassword}
                         />
                         <button
-                          aria-label={showNewPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                          aria-label={showNewPassword ? t('a11y.hide_password', { defaultValue: 'Hide password' }) : t('a11y.show_password', { defaultValue: 'Show password' })}
                           className="user-modal__password-toggle"
                           onClick={() => setShowNewPassword((prev) => !prev)}
                           type="button"
@@ -905,7 +921,7 @@ function UserSettingsModal({
                           value={confirmPassword}
                         />
                         <button
-                          aria-label={showConfirmPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                          aria-label={showConfirmPassword ? t('a11y.hide_password', { defaultValue: 'Hide password' }) : t('a11y.show_password', { defaultValue: 'Show password' })}
                           className="user-modal__password-toggle"
                           onClick={() => setShowConfirmPassword((prev) => !prev)}
                           type="button"
