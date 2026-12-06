@@ -9,7 +9,10 @@ class ContactService:
         self.db = db
 
     def search_users(self, current_user_id: str, query: str) -> list[dict]:
-        search = f"%{query.strip()}%"
+        normalized = query.strip()
+        if not normalized:
+            return []
+        search = f"%{normalized}%"
         users = (
             self.db.query(User)
             .filter(User.id != current_user_id)
@@ -55,7 +58,8 @@ class ContactService:
             .first()
         )
         if reverse_pending is not None:
-            return self.resolve_request(reverse_pending.id, from_user_id, accepted=True)
+            result = self.resolve_request(reverse_pending.id, from_user_id, accepted=True)
+            return {"request_id": reverse_pending.id, **result}
 
         existing_request = (
             self.db.query(ContactRequest)

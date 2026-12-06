@@ -105,14 +105,22 @@ class AuthService:
                     pass
             raise
 
-        if user.avatar_url:
-            self._delete_avatar_file(user.avatar_url)
-
+        old_avatar_url = user.avatar_url
         user.avatar_url = f"/profile/avatar/{new_filename}"
         user.updated_at = utcnow()
         self.db.add(user)
-        self.db.commit()
+        try:
+            self.db.commit()
+        except Exception:
+            if storage_path.exists():
+                try:
+                    storage_path.unlink()
+                except OSError:
+                    pass
+            raise
         self.db.refresh(user)
+        if old_avatar_url:
+            self._delete_avatar_file(old_avatar_url)
         return user
 
     def delete_avatar(self, user: User) -> User:
@@ -171,4 +179,7 @@ class AuthService:
 
     @staticmethod
     def _verify_password(password: str, password_hash: str) -> bool:
-        return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
+        encoded = password.encode("utf-8")
+        if len(encoded) > 72:
+            return False
+        return bcrypt.checkpw(encoded, password_hash.encode("utf-8"))

@@ -33,6 +33,7 @@ class SessionTextItem(BaseModel):
 class SessionPayload(BaseModel):
     id: str
     code: str
+    creator_user_id: str | None = None
     creator_token: str | None = None
     is_active: bool
     created_at: datetime

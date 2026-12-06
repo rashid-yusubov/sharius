@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, Header, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
@@ -19,11 +21,14 @@ def create_session(
     db: Session = Depends(get_db),
 ):
     service = SessionService(db)
-    session = service.create_session(
-        custom_code=payload.custom_code,
-        creator_user_id=current_user.id if current_user else None,
-        content=payload.content,
-    )
+    try:
+        session = service.create_session(
+            custom_code=payload.custom_code,
+            creator_user_id=current_user.id if current_user else None,
+            content=payload.content,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error_response(str(exc))) from exc
     return success_response(session)
 
 
@@ -103,7 +108,7 @@ def download_session_file(code: str, file_id: str, inline: bool = False, db: Ses
         raise HTTPException(status_code=status.HTTP_410_GONE, detail=error_response("SESSION_EXPIRED"))
 
     file_record = service.get_session_file(session, file_id)
-    if file_record is None:
+    if file_record is None or not Path(file_record.storage_path).is_file():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_response("FILE_NOT_FOUND"))
 
     dangerous_extensions = {"html", "htm", "xhtml", "svg", "xml", "js", "mjs", "php", "cgi", "sh", "bat"}

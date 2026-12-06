@@ -29,9 +29,19 @@ class SessionService:
         creator_user_id: str | None = None,
         content: str = "",
     ) -> dict:
-        code = self._normalize_code(custom_code) if custom_code else self._generate_unique_code()
-        if custom_code and self.get_session_by_code(code):
-            raise ValueError("CODE_ALREADY_EXISTS")
+        normalized_custom = self._normalize_code(custom_code) if custom_code else ""
+        if normalized_custom:
+            existing = self.get_session_by_code(normalized_custom)
+            if existing is not None:
+                if self.is_expired(existing):
+                    self._delete_session_files(existing)
+                    self.db.delete(existing)
+                    self.db.flush()
+                else:
+                    raise ValueError("CODE_ALREADY_EXISTS")
+            code = normalized_custom
+        else:
+            code = self._generate_unique_code()
 
         session = SessionModel(
             code=code,
@@ -146,7 +156,8 @@ class SessionService:
         self.db.commit()
 
     def cleanup_expired_sessions(self) -> int:
-        now = self._utcnow()
+        is_postgres = bool(self.db.bind and self.db.bind.dialect.name == "postgresql")
+        now = datetime.now(timezone.utc) if is_postgres else self._utcnow()
         expired_sessions = (
             self.db.query(SessionModel)
             .filter(
@@ -160,14 +171,7 @@ class SessionService:
         deleted_count = 0
 
         for session in expired_sessions:
-            for record in session.files:
-                file_path = Path(record.storage_path)
-                try:
-                    if file_path.exists():
-                        file_path.unlink()
-                except OSError:
-                    pass
-
+            self._delete_session_files(session)
             self.db.delete(session)
             deleted_count += 1
 
@@ -175,6 +179,16 @@ class SessionService:
             self.db.commit()
 
         return deleted_count
+
+    @staticmethod
+    def _delete_session_files(session: SessionModel) -> None:
+        for record in session.files:
+            file_path = Path(record.storage_path)
+            try:
+                if file_path.exists():
+                    file_path.unlink()
+            except OSError:
+                pass
 
     def is_expired(self, session: SessionModel) -> bool:
         return self._as_naive_utc(session.expires_at) <= self._utcnow() or not session.is_active
