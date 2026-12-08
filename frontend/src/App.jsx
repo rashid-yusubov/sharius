@@ -108,6 +108,8 @@ function App() {
   const [previewState, setPreviewState] = useState({ isOpen: false, fileIndex: 0 });
   const [timerTick, setTimerTick] = useState(0);
   const fileInputRef = useRef(null);
+  const isThemeInitializedRef = useRef(false);
+  const themeTransitionRef = useRef(null);
   const messageRef = useRef(message);
   messageRef.current = message;
 
@@ -247,8 +249,42 @@ function App() {
             ? 'dark'
             : 'light';
       }
-      document.documentElement.dataset.theme = resolvedTheme;
-      document.documentElement.dataset.themeMode = theme;
+
+      const root = document.documentElement;
+      const previousTheme = root.dataset.theme;
+      const prefersReducedMotion =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shouldAnimate =
+        isThemeInitializedRef.current &&
+        previousTheme !== resolvedTheme &&
+        typeof document.startViewTransition === 'function' &&
+        !prefersReducedMotion;
+
+      const updateDomTheme = () => {
+        root.dataset.theme = resolvedTheme;
+        root.dataset.themeMode = theme;
+      };
+
+      if (shouldAnimate) {
+        root.dataset.themeTransition = 'true';
+        try {
+          const transition = document.startViewTransition(updateDomTheme);
+          themeTransitionRef.current = transition;
+          transition.finished.finally(() => {
+            if (themeTransitionRef.current === transition) {
+              delete root.dataset.themeTransition;
+              themeTransitionRef.current = null;
+            }
+          });
+        } catch {
+          delete root.dataset.themeTransition;
+          updateDomTheme();
+        }
+      } else {
+        updateDomTheme();
+      }
+
+      isThemeInitializedRef.current = true;
     };
 
     applyTheme();
